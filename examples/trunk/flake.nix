@@ -6,8 +6,6 @@
 
     crane.url = "github:ipetkov/crane";
 
-    flake-utils.url = "github:numtide/flake-utils";
-
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -19,11 +17,38 @@
       self,
       nixpkgs,
       crane,
-      flake-utils,
       rust-overlay,
       ...
     }:
-    flake-utils.lib.eachDefaultSystem (
+    let
+      eachSystem =
+        systems: f:
+        let
+          # Merge together the outputs for all systems.
+          op =
+            attrs: system:
+            let
+              ret = f system;
+              op =
+                attrs: key:
+                attrs
+                // {
+                  ${key} = (attrs.${key} or { }) // {
+                    ${system} = ret.${key};
+                  };
+                };
+            in
+            builtins.foldl' op attrs (builtins.attrNames ret);
+        in
+        builtins.foldl' op { } systems;
+
+      eachDefaultSystem = eachSystem [
+        "aarch64-linux"
+        "aarch64-darwin"
+        "x86_64-linux"
+      ];
+    in
+    eachDefaultSystem (
       system:
       let
         pkgs = import nixpkgs {
@@ -98,12 +123,6 @@
             wasm-bindgen-cli = pkgs.wasm-bindgen-cli_0_2_114;
           }
         );
-
-        # Quick example on how to serve the app,
-        # This is just an example, not useful for production environments
-        serve-app = pkgs.writeShellScriptBin "serve-app" ''
-          ${pkgs.python3Minimal}/bin/python3 -m http.server --directory ${my-app} 8000
-        '';
       in
       {
         checks = {
@@ -132,8 +151,17 @@
 
         packages.default = my-app;
 
-        apps.default = flake-utils.lib.mkApp {
-          drv = serve-app;
+        # Quick example on how to serve the app,
+        # This is just an example, not useful for production environments
+        apps.default = {
+          type = "app";
+          program =
+            let
+              script = pkgs.writeShellScriptBin "serve-app" ''
+                ${pkgs.python3Minimal}/bin/python3 -m http.server --directory ${my-app} 8000
+              '';
+            in
+            "${script}${script.destination}";
         };
 
         devShells.default = craneLib.devShell {

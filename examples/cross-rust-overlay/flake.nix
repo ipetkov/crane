@@ -6,8 +6,6 @@
 
     crane.url = "github:ipetkov/crane";
 
-    flake-utils.url = "github:numtide/flake-utils";
-
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -18,11 +16,38 @@
     {
       nixpkgs,
       crane,
-      flake-utils,
       rust-overlay,
       ...
     }:
-    flake-utils.lib.eachDefaultSystem (
+    let
+      eachSystem =
+        systems: f:
+        let
+          # Merge together the outputs for all systems.
+          op =
+            attrs: system:
+            let
+              ret = f system;
+              op =
+                attrs: key:
+                attrs
+                // {
+                  ${key} = (attrs.${key} or { }) // {
+                    ${system} = ret.${key};
+                  };
+                };
+            in
+            builtins.foldl' op attrs (builtins.attrNames ret);
+        in
+        builtins.foldl' op { } systems;
+
+      eachDefaultSystem = eachSystem [
+        "aarch64-linux"
+        "aarch64-darwin"
+        "x86_64-linux"
+      ];
+    in
+    eachDefaultSystem (
       localSystem:
       let
         # Replace with the system you want to build for
@@ -90,10 +115,15 @@
 
         packages.default = my-crate;
 
-        apps.default = flake-utils.lib.mkApp {
-          drv = pkgs.pkgsBuildBuild.writeShellScriptBin "my-app" ''
-            ${pkgs.pkgsBuildBuild.qemu}/bin/qemu-aarch64 ${my-crate}/bin/cross-rust-overlay
-          '';
+        apps.default = {
+          type = "app";
+          program =
+            let
+              script = pkgs.pkgsBuildBuild.writeShellScriptBin "my-app" ''
+                ${pkgs.pkgsBuildBuild.qemu}/bin/qemu-aarch64 ${my-crate}/bin/cross-rust-overlay
+              '';
+            in
+            "${script}${script.destination}";
         };
       }
     );
