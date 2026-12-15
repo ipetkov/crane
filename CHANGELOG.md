@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Changed
 * Move Nixpkgs flake channels in examples and tests to tarballs
+* Drop flake-utils from all examples
 
 ## [0.24.0] - 2026-08-21
 

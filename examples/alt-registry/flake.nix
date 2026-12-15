@@ -5,10 +5,6 @@
     nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
 
     crane.url = "github:ipetkov/crane";
-
-    flake-utils = {
-      url = "github:numtide/flake-utils";
-    };
   };
 
   outputs =
@@ -16,10 +12,37 @@
       self,
       nixpkgs,
       crane,
-      flake-utils,
       ...
     }:
-    flake-utils.lib.eachDefaultSystem (
+    let
+      eachSystem =
+        systems: f:
+        let
+          # Merge together the outputs for all systems.
+          op =
+            attrs: system:
+            let
+              ret = f system;
+              op =
+                attrs: key:
+                attrs
+                // {
+                  ${key} = (attrs.${key} or { }) // {
+                    ${system} = ret.${key};
+                  };
+                };
+            in
+            builtins.foldl' op attrs (builtins.attrNames ret);
+        in
+        builtins.foldl' op { } systems;
+
+      eachDefaultSystem = eachSystem [
+        "aarch64-linux"
+        "aarch64-darwin"
+        "x86_64-linux"
+      ];
+    in
+    eachDefaultSystem (
       system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
@@ -88,10 +111,6 @@
         };
 
         packages.default = my-crate;
-
-        apps.default = flake-utils.lib.mkApp {
-          drv = my-crate;
-        };
 
         devShells.default = craneLib.devShell {
           # Inherit inputs from checks.
