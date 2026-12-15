@@ -37,10 +37,10 @@ jobs:
             # Latest and greatest release of Nix
           - install_url: https://nixos.org/nix/install
             name: run tests
-            # The 26.05 branch ships with Nix 2.34.7
-          - install_url: https://releases.nixos.org/nix/nix-2.34.7/install
+            # The 26.11 branch ships with Nix 2.35.6
+          - install_url: https://releases.nixos.org/nix/nix-2.35.6/install
             USE_LATEST_RELEASE: "1"
-            name: run tests 26.05
+            name: run tests 26.11
     runs-on: ubuntu-latest
     name: ${{ matrix.name }}
     environment: cachix
