@@ -69,6 +69,7 @@ inheritCargoArtifacts() {
       rsync \
         --recursive \
         --links \
+        --copy-links \
         --times \
         --chmod=u+w \
         --executability \
