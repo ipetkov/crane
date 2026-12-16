@@ -172,8 +172,8 @@ let
       vendorGitDeps = callPackage ./vendorGitDeps.nix {
         inherit internalPercentDecode;
       };
-      writeTOML = self.writeTOMLViaCraneUtils;
-      writeTOMLViaCraneUtils = callPackage ./writeTOMLViaCraneUtils.nix { };
+      writeTOML = self.writeTOMLViaJaq;
+      writeTOMLViaJaq = callPackage ./writeTOMLViaJaq.nix { };
       writeTOMLViaRemarshal = callPackage ./writeTOMLViaRemarshal.nix { };
     };
 

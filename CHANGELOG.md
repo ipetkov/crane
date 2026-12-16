@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   `workspace.package.description`) in its root Cargo.toml, unless
   `meta.description` is explicitly set. `crateNameFromCargoToml`
   correspondingly exposes a `description` attribute (omitted when absent).
+* `writeTOMLViaJaq`: write toml file in the Nix store using a TOML to
+  JSON conversion implemented by `jaq` utility tool. Useful for flattening
+  dependency chains and avoid dragging in `remarshal` and all of its
+  dependencies. `jaq` is written in Rust which further simplifies dependency
+  closures when that matters.
 
 ### Changed
 * **Breaking**: dropped compatibility for Nix versions below 2.35.6
@@ -20,6 +25,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 * Drop flake-utils from all examples
 * `inheritCargoArtifactsHook`: pass `--copy-links` to `rsync` when run with
   `installCargoArtifactsMode = "use-symlink"`
+* `writeTOML` now defaults to `writeTOMLViaJaq`
+
+### Deprecations
+* `writeTOMLViaCraneUtils` has been deprecated and removed in favor of
+  `writeTOMLViaJaq` as that reduces the amount of uncached builds (i.e. no need
+  to build `crane-utils` for most projects, `jaq` should be available in the
+  NixOS cache)
 
 ## [0.24.0] - 2026-08-21
 
