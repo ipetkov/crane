@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   correspondingly exposes a `description` attribute (omitted when absent).
 
 ### Changed
+* **Breaking**: dropped compatibility for Nix versions below 2.35.6
+* **Breaking**: dropped compatibility for nixpkgs-26.05
 * Move Nixpkgs flake channels in examples and tests to tarballs
 * Drop flake-utils from all examples
 * `inheritCargoArtifactsHook`: pass `--copy-links` to `rsync` when run with
