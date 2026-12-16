@@ -1828,7 +1828,7 @@ craneLib.writeTOML "foo.toml" { foo.bar = "baz"; }
 # «derivation /nix/store/...-foo.toml.drv»
 ```
 
-By default this is implemented via `craneLib.writeTOMLViaCraneUtils`. Changing
+By default this is implemented via `craneLib.writeTOMLViaJaq`. Changing
 this can be done similar to the following:
 
 ```nix
@@ -1837,17 +1837,15 @@ craneLib.overrideScope (final: prev: {
 })
 ```
 
-### `craneLib.writeTOMLViaCraneUtils`
+### `craneLib.writeTOMLViaJaq`
 
-`writeTOMLViaCraneUtils :: String -> String -> drv`
+`writeTOMLViaJaq :: String -> String -> drv`
 
 Takes a file name and an attribute set, converts the set to a TOML document and
-writes it to a file with the given name. Implemented via small helper utility
-defined by `crane` (which requires being compiled before the main project is
-built if not already cached).
+writes it to a file with the given name. Implemented via `jaq`.
 
 ```nix
-craneLib.writeTOMLViaCraneUtils "foo.toml" { foo.bar = "baz"; }
+craneLib.writeTOMLViaJaq "foo.toml" { foo.bar = "baz"; }
 # «derivation /nix/store/...-foo.toml.drv»
 ```
 
